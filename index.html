@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi PYME - Punto de Venta</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; text-align: center; }
+        h1 { color: #333; }
+        .grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 250px; transition: transform 0.2s; }
+        .card:hover { transform: scale(1.05); }
+        .card h3 { margin-top: 0; color: #007bff; }
+        .precio { font-size: 1.2em; font-weight: bold; color: #28a745; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; width: 100%; margin-top: 10px; font-weight: bold; }
+        button:hover { background: #0056b3; }
+        .error { color: red; font-weight: bold; background: #ffe6e6; padding: 15px; border-radius: 5px; display: inline-block;}
+    </style>
+</head>
+<body>
+
+    <h1>🛒 Punto de Venta en la Nube (AWS)</h1>
+    <p><strong>Arquitectura:</strong> Frontend (S3) + Backend (EC2) + Base de Datos (RDS)</p>
+
+    <div id="lista-productos" class="grid">
+        <p>⏳ Conectando con el servidor en AWS EC2...</p>
+    </div>
+
+    <script>
+        // 🔴 ¡IMPORTANTE! REEMPLAZA ESTA IP POR LA IP PÚBLICA DE TU INSTANCIA EC2
+        const IP_EC2 = 'TU_IP_PUBLICA_AQUI'; 
+        
+        // URL final que busca los datos
+        const urlBackend = `http://${IP_EC2}:3000/api/productos`;
+
+        fetch(urlBackend)
+            .then(response => {
+                if (!response.ok) throw new Error('Error en la respuesta del servidor');
+                return response.json();
+            })
+            .then(productos => {
+                const contenedor = document.getElementById('lista-productos');
+                contenedor.innerHTML = ''; // Quitar mensaje de carga
+
+                productos.forEach(prod => {
+                    const div = document.createElement('div');
+                    div.className = 'card';
+                    div.innerHTML = `
+                        <h3>${prod.nombre}</h3>
+                        <p class="precio">$${prod.precio} CLP</p>
+                        <p>Stock disponible: ${prod.stock} unidades</p>
+                        <button onclick="alert('✅ ¡Venta registrada exitosamente: ${prod.nombre}!')">💰 Vender</button>
+                    `;
+                    contenedor.appendChild(div);
+                });
+            })
+            .catch(error => {
+                document.getElementById('lista-productos').innerHTML = `
+                    <div class="error">
+                        ❌ No se pudo conectar al Backend.<br>
+                        Verifica que pusiste la IP correcta y que abriste el puerto 3000 en el Security Group de EC2.
+                    </div>
+                `;
+                console.error('Error de conexión:', error);
+            });
+    </script>
+
+</body>
+</html>
