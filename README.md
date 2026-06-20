@@ -1,1 +1,1 @@
-# proyecto-pos-cloud
+Proyecto de migración de Punto de Venta a la Nube para Pymes. Arquitectura Desacoplada: Frontend alojado en Amazon S3, Backend ejecutándose en Amazon EC2 (Node.js) y Base de Datos en Amazon RDS (MySQL).
